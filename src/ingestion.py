@@ -18,6 +18,18 @@ from dotenv import load_dotenv
 from src import config
 
 load_dotenv()
+# Symbols this PDF's fonts turn into private-use characters, and what they really are
+PDF_SYMBOL_FIXES = {
+    "\uee55": "–",   # en dash, e.g. "Notes 21–40"
+    "\uee4e": "(",
+    "\uee4f": ")",
+    "\uee47": ":",
+    "\uee52": "[",   # e.g. "ANSWER R1 [2]"
+    "\uee53": "]",
+    "\uee6a": "+",   # "C++"
+    "\uee6c": "×",   # "10× more compute"
+    "\ufb00": "ff",  # the "ff" ligature
+}
 #1. loading the textbook PDF
 def load_documents(pdf_path=config.PDF_PATH):
     """Load the textbook PDF, one document per page"""
