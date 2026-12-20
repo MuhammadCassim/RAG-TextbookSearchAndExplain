@@ -4,7 +4,11 @@ Run once (or whenever chunking settings change) to build the db/ folder.
 """
 
 import os
+import re
+import sys
 
+import chromadb
+from chromadb.errors import NotFoundError
 from langchain_community.document_loaders import PyPDFLoader # reading the PDF, one document per page
 from langchain_text_splitters import RecursiveCharacterTextSplitter # chunking
 from langchain_openai import OpenAIEmbeddings # converting chunks
@@ -91,6 +95,9 @@ def create_vector_store(chunks, persist_directory=str(config.DB_DIR)):
 def main():
     """Main ingestion pipeline"""
     print("=== RAG Document Ingestion Pipeline ===\n")
+        # Stop early if the API key is missing
+    if not os.getenv("OPENAI_API_KEY"):
+        sys.exit("OPENAI_API_KEY is not set. Copy .env.example to .env and add your key.")
     
     # Define paths
     pdf_path = config.PDF_PATH

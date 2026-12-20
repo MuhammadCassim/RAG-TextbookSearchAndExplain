@@ -11,6 +11,7 @@ COLLECTION_NAME = "textbook"
 
 # Models
 EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_PRICE_PER_1M_TOKENS = 0.02 #est 
 CHAT_MODEL = None  # TODO: choose the cheapest current OpenAI chat model
 
 # Chunking
