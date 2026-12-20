@@ -3,41 +3,33 @@
 Run once (or whenever chunking settings change) to build the db/ folder.
 """
 
-# TODO: load the PDF page by page (pypdf), keeping each page's number
-# TODO: split the text into chunks (CHUNK_SIZE / CHUNK_OVERLAP), tagging each chunk with its page number(s)
-# TODO: embed the chunks with EMBEDDING_MODEL (OpenAI), in batches
-# TODO: store chunks, embeddings and page metadata in a persistent Chroma collection in DB_DIR
-
 import os
 
-from langchain_community.document_loaders import TextLoader, DirectoryLoader #reading txt, ppt, docx
-from langchain_text_splitters import CharacterTextSplitter # chunking
+from langchain_community.document_loaders import PyPDFLoader # reading the PDF, one document per page
+from langchain_text_splitters import RecursiveCharacterTextSplitter # chunking
 from langchain_openai import OpenAIEmbeddings # converting chunks
 from langchain_chroma import Chroma # vector db
 from dotenv import load_dotenv
 
+from src import config
+
 load_dotenv()
-#1. loading documents from the docs directory
-def load_documents(docs_path="docs"):
-    """Load all text files from the docs directory"""
-    print(f"Loading documents from {docs_path}...")
+#1. loading the textbook PDF
+def load_documents(pdf_path=config.PDF_PATH):
+    """Load the textbook PDF, one document per page"""
+    print(f"Loading documents from {pdf_path}...")
     
-    # Check if docs directory exists
-    if not os.path.exists(docs_path):
-        raise FileNotFoundError(f"The directory {docs_path} does not exist. Please create it and add your company files.")
+    # Check if the PDF exists
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"The file {pdf_path} does not exist. Please add the textbook PDF to the data folder.")
     
-    # Load all .txt files from the docs directory
-    loader = DirectoryLoader(
-        path=docs_path,
-        glob="*.txt",
-        loader_cls=TextLoader,
-        loader_kwargs={"encoding": "utf-8"}
-    )
+    # Load the PDF: one document per page, with the page number in its metadata
+    loader = PyPDFLoader(str(pdf_path))
     
     documents = loader.load()
     
     if len(documents) == 0:
-        raise FileNotFoundError(f"No .txt files found in {docs_path}. Please add your company documents.")
+        raise FileNotFoundError(f"No pages found in {pdf_path}.")
     
    
     for i, doc in enumerate(documents[:2]):  # Show first 2 documents
@@ -50,11 +42,11 @@ def load_documents(docs_path="docs"):
     return documents
 
 # 2. chunking documents into smaller pieces
-def split_documents(documents, chunk_size=1000, chunk_overlap=0):
+def split_documents(documents, chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP):
     """Split documents into smaller chunks with overlap"""
     print("Splitting documents into chunks...")
     
-    text_splitter = CharacterTextSplitter(
+    text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size, 
         chunk_overlap=chunk_overlap
     )
@@ -76,17 +68,18 @@ def split_documents(documents, chunk_size=1000, chunk_overlap=0):
     
     return chunks
 #3. creating vector store and persisting it to disk
-def create_vector_store(chunks, persist_directory="db/chroma_db"):
+def create_vector_store(chunks, persist_directory=str(config.DB_DIR)):
     """Create and persist ChromaDB vector store"""
     print("Creating embeddings and storing in ChromaDB...")
         
-    embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+    embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
     
     # Create ChromaDB vector store
     print("--- Creating vector store ---")
     vectorstore = Chroma.from_documents(
         documents=chunks,
         embedding=embedding_model,
+        collection_name=config.COLLECTION_NAME,
         persist_directory=persist_directory, 
         collection_metadata={"hnsw:space": "cosine"}
     )
@@ -100,15 +93,16 @@ def main():
     print("=== RAG Document Ingestion Pipeline ===\n")
     
     # Define paths
-    docs_path = "docs"
-    persistent_directory = "db/chroma_db"
+    pdf_path = config.PDF_PATH
+    persistent_directory = str(config.DB_DIR)
     
     # Check if vector store already exists
     if os.path.exists(persistent_directory):
         print("✅ Vector store already exists. No need to re-process documents.")
         
-        embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+        embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
         vectorstore = Chroma(
+            collection_name=config.COLLECTION_NAME,
             persist_directory=persistent_directory,
             embedding_function=embedding_model, 
             collection_metadata={"hnsw:space": "cosine"}
@@ -119,12 +113,12 @@ def main():
     print("Persistent directory does not exist. Initializing vector store...\n")
     
     # Step 1: Load documents
-    documents = load_documents(docs_path)  
+    documents = load_documents(pdf_path)  
 
     # Step 2: Split into chunks
     chunks = split_documents(documents)
     
-    # # Step 3: Create vector store
+    # Step 3: Create vector store
     vectorstore = create_vector_store(chunks, persistent_directory)
     
     print("\n✅ Ingestion complete! Your documents are now ready for RAG queries.")
@@ -132,29 +126,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-
-# documents = [
-#    Document(
-#        page_content="Google LLC is an American multinational corporation and technology company focusing on online advertising, search engine technology, cloud computing, computer software, quantum computing, e-commerce, consumer electronics, and artificial intelligence (AI).",
-#        metadata={'source': 'docs/google.txt'}
-#    ),
-#    Document(
-#        page_content="Microsoft Corporation is an American multinational corporation and technology conglomerate headquartered in Redmond, Washington.",
-#        metadata={'source': 'docs/microsoft.txt'}
-#    ),
-#    Document(
-#        page_content="Nvidia Corporation is an American technology company headquartered in Santa Clara, California.",
-#        metadata={'source': 'docs/nvidia.txt'}
-#    ),
-#    Document(
-#        page_content="Space Exploration Technologies Corp., commonly referred to as SpaceX, is an American space technology company headquartered at the Starbase development site in Starbase, Texas.",
-#        metadata={'source': 'docs/spacex.txt'}
-#    ),
-#    Document(
-#        page_content="Tesla, Inc. is an American multinational automotive and clean energy company headquartered in Austin, Texas.",
-#        metadata={'source': 'docs/tesla.txt'}
-#    )
-# ]
