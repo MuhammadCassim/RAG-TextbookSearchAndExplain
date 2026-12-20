@@ -144,44 +144,63 @@ def create_vector_store(chunks, ids, persist_directory=str(config.DB_DIR)):
     print(f"Vector store created and saved to {persist_directory}")
     return vectorstore
 
+# helpers for checking and resetting the existing collection
+def count_existing_chunks(persist_directory):
+    """Return how many chunks the collection holds (0 if it doesn't exist)"""
+    client = chromadb.PersistentClient(path=persist_directory)
+    try:
+        return client.get_collection(config.COLLECTION_NAME).count()
+    except NotFoundError:
+        return 0
+
+def delete_collection(persist_directory):
+    """Delete the collection if it exists, so it can be rebuilt from scratch"""
+    client = chromadb.PersistentClient(path=persist_directory)
+    try:
+        client.delete_collection(config.COLLECTION_NAME)
+        print("Deleted the old collection.")
+    except NotFoundError:
+        pass
+
 def main():
     """Main ingestion pipeline"""
     print("=== RAG Document Ingestion Pipeline ===\n")
-        # Stop early if the API key is missing
+    
+    # Stop early if the API key is missing
     if not os.getenv("OPENAI_API_KEY"):
         sys.exit("OPENAI_API_KEY is not set. Copy .env.example to .env and add your key.")
     
     # Define paths
     pdf_path = config.PDF_PATH
     persistent_directory = str(config.DB_DIR)
+    rebuild = "--rebuild" in sys.argv
     
-    # Check if vector store already exists
-    if os.path.exists(persistent_directory):
-        print("✅ Vector store already exists. No need to re-process documents.")
-        
-        embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
-        vectorstore = Chroma(
-            collection_name=config.COLLECTION_NAME,
-            persist_directory=persistent_directory,
-            embedding_function=embedding_model, 
-            collection_metadata={"hnsw:space": "cosine"}
-        )
-        print(f"Loaded existing vector store with {vectorstore._collection.count()} documents")
-        return vectorstore
+    # Check if the vector store already has chunks
+    existing = count_existing_chunks(persistent_directory)
+    if existing > 0 and not rebuild:
+        print(f"✅ Vector store already has {existing} chunks. Run with --rebuild to build it again.")
+        return
     
-    print("Persistent directory does not exist. Initializing vector store...\n")
-    
-    # Step 1: Load documents
+    # Step 1: Load documents and clean their text
     documents = load_documents(pdf_path)  
+    documents = clean_documents(documents)
 
-    # Step 2: Split into chunks
+    # Step 2: Split into chunks, then give them IDs and trimmed metadata
     chunks = split_documents(documents)
+    chunks, ids = prepare_chunks(chunks)
+    
+    # Ask before spending money on embeddings
+    if not confirm_cost(chunks):
+        print("Cancelled. Nothing was embedded.")
+        return
+    
+    # Start from an empty collection (removes old chunks, or a half-finished build)
+    delete_collection(persistent_directory)
     
     # Step 3: Create vector store
-    vectorstore = create_vector_store(chunks, persistent_directory)
+    create_vector_store(chunks, ids, persistent_directory)
     
-    print("\n✅ Ingestion complete! Your documents are now ready for RAG queries.")
-    return vectorstore
+    print(f"\n✅ Ingestion complete! {count_existing_chunks(persistent_directory)} chunks are now ready for RAG queries.")
 
 if __name__ == "__main__":
     main()
