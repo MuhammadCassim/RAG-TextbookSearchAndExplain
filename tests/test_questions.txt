@@ -1,0 +1,13 @@
+"""Run the questions in planning/test_questions.md through the pipeline to check answer quality."""
+
+# TODO: decide how to load the test questions and what counts as a pass
+1. What is regression testing and why do you use it?
+2. Name 3 tenets of the ACM/IEEE code of ethics that the MCAS developers violated?
+3. In Scrum, there are ‘pigs’ and ‘chickens’. Name one example of each.
+4. Name 4 interventions that members of any software development team can use to combat complexity.
+5. It is said that the #1 most important quality aspect in software development is security and that this must mostly be addressed in the architecture phase. Why can't security wait until later stages?
+6. Name 3 actions programmers can take to implement defensive programming. 
+7. What does the 'D' in SOLID stand for? Explain the concept.
+8. What is the difference between data processing applications and transaction processing applications?
+9. Define test-first development and refactoring
+10. What is a burndown chart and how is it used?

@@ -1,8 +1,8 @@
 # Ask my course notes
 
 A small RAG (retrieval-augmented generation) app that answers questions about an
-850-page software development textbook and cites the pages it used. Built in plain
-Python (no LangChain or LlamaIndex) with OpenAI embeddings and a local Chroma store.
+850-page software development textbook and cites the pages it used. Built in Python
+with LangChain, OpenAI embeddings and a local Chroma store.
 
 ## Setup (Windows PowerShell)
 
