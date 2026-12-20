@@ -113,6 +113,16 @@ def prepare_chunks(chunks):
         chunk.metadata = {"page_label": page_label}
     return chunks, ids
 
+# 2c. estimating the embedding cost before spending anything
+def confirm_cost(chunks):
+    """Print an estimated token count and cost, and ask before continuing"""
+    total_chars = sum(len(chunk.page_content) for chunk in chunks)
+    est_tokens = total_chars // 4  # rule of thumb: about 4 characters per token in English
+    est_cost = est_tokens / 1_000_000 * config.EMBEDDING_PRICE_PER_1M_TOKENS
+    print(f"\nAbout to embed {len(chunks)} chunks: ~{est_tokens:,} tokens, ~${est_cost:.4f}")
+    answer = input("Continue? [y/N] ").strip().lower()
+    return answer == "y"
+
 #3. creating vector store and persisting it to disk
 def create_vector_store(chunks, ids, persist_directory=str(config.DB_DIR)):
     """Create and persist ChromaDB vector store"""
