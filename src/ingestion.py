@@ -50,13 +50,29 @@ def load_documents(pdf_path=config.PDF_PATH):
    
     for i, doc in enumerate(documents[:2]):  # Show first 2 documents
         print(f"\nDocument {i+1}:")
-        print(f"  Source: {doc.metadata['source']}")
+        print(f"  Page: {doc.metadata['page_label']}")
         print(f"  Content length: {len(doc.page_content)} characters")
         print(f"  Content preview: {doc.page_content[:100]}...")
         print(f"  metadata: {doc.metadata}")
+        print(f"Loaded {len(documents)} pages")
 
     return documents
 
+# 1b. cleaning the text of each page
+def clean_text(text):
+    """Fix the PDF's garbled symbols and rejoin words hyphenated across line breaks"""
+    for bad, good in PDF_SYMBOL_FIXES.items():
+        text = text.replace(bad, good)
+    # "imple-\nmentation" -> "implementation"
+    text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)
+    return text
+
+def clean_documents(documents):
+    """Clean every page's text in place"""
+    print("Cleaning page text...")
+    for doc in documents:
+        doc.page_content = clean_text(doc.page_content)
+    return documents
 # 2. chunking documents into smaller pieces
 def split_documents(documents, chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP):
     """Split documents into smaller chunks with overlap"""
@@ -64,7 +80,8 @@ def split_documents(documents, chunk_size=config.CHUNK_SIZE, chunk_overlap=confi
     
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size, 
-        chunk_overlap=chunk_overlap
+        chunk_overlap=chunk_overlap,
+        separators=["\n", ". ", " ", ""]  # prefer line breaks, then sentence ends, then words
     )
     
     chunks = text_splitter.split_documents(documents)
@@ -73,7 +90,7 @@ def split_documents(documents, chunk_size=config.CHUNK_SIZE, chunk_overlap=confi
     
         for i, chunk in enumerate(chunks[:5]):
             print(f"\n--- Chunk {i+1} ---")
-            print(f"Source: {chunk.metadata['source']}")
+            print(f"Page: {chunk.metadata['page_label']}")            
             print(f"Length: {len(chunk.page_content)} characters")
             print(f"Content:")
             print(chunk.page_content)
@@ -83,8 +100,21 @@ def split_documents(documents, chunk_size=config.CHUNK_SIZE, chunk_overlap=confi
             print(f"\n... and {len(chunks) - 5} more chunks")
     
     return chunks
+# 2b. giving each chunk a stable ID and only the metadata we need
+def prepare_chunks(chunks):
+    """Keep only page_label in metadata and build IDs like 'p23-c2'"""
+    ids = []
+    chunks_on_page = {}  # page_label -> how many chunks seen so far on that page
+    for chunk in chunks:
+        page_label = chunk.metadata["page_label"]
+        n = chunks_on_page.get(page_label, 0)
+        chunks_on_page[page_label] = n + 1
+        ids.append(f"p{page_label}-c{n}")
+        chunk.metadata = {"page_label": page_label}
+    return chunks, ids
+
 #3. creating vector store and persisting it to disk
-def create_vector_store(chunks, persist_directory=str(config.DB_DIR)):
+def create_vector_store(chunks, ids, persist_directory=str(config.DB_DIR)):
     """Create and persist ChromaDB vector store"""
     print("Creating embeddings and storing in ChromaDB...")
         
