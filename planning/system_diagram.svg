@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 1250" width="1360" height="1250" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <style>
+      .name { font-size: 14px; font-weight: 700; fill: #1a1a1a; font-family: Consolas, "Courier New", monospace; }
+      .title { font-size: 14px; font-weight: 700; fill: #1a1a1a; }
+      .detail { font-size: 11.5px; fill: #333; }
+      .small { font-size: 11px; fill: #333; }
+      .lane { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+      .lanesub { font-size: 12px; fill: #444; }
+      .lbl { font-size: 11px; fill: #222; font-style: italic; }
+      .line { stroke: #333; stroke-width: 1.6; fill: none; }
+      .ing { fill: #DCEAF7; stroke: #2F6DB5; stroke-width: 1.5; }
+      .qa { fill: #DFF2E5; stroke: #2E8B57; stroke-width: 1.5; }
+      .ext { fill: #FFF1DC; stroke: #D98A1F; stroke-width: 1.6; stroke-dasharray: 6 4; }
+      .data { fill: #ECE6F5; stroke: #6B4FA0; stroke-width: 1.5; }
+      .dec { fill: #FFF6C8; stroke: #B89B00; stroke-width: 1.5; }
+      .cfg { fill: #FFFFFF; stroke: #777; stroke-width: 1.4; stroke-dasharray: 3 3; }
+    </style>
+  </defs>
+
+  <rect width="1360" height="1250" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="680" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">Ask my course notes: RAG system</text>
+  <text x="680" y="62" text-anchor="middle" font-size="13" fill="#444">LangChain · Chroma · OpenAI (text-embedding-3-small, gpt-5.6-luna)</text>
+
+  <!-- Lanes -->
+  <rect x="20" y="80" width="400" height="1150" rx="10" fill="#F3F8FD" stroke="#C9DCEF"/>
+  <text x="220" y="104" text-anchor="middle" class="lane" fill="#2F6DB5">STAGE 1 · INGESTION</text>
+  <text x="220" y="122" text-anchor="middle" class="lanesub">offline · run once · python -m src.ingestion</text>
+
+  <rect x="440" y="80" width="380" height="1150" rx="10" fill="#F7F7F7" stroke="#DDDDDD"/>
+  <text x="630" y="104" text-anchor="middle" class="lane" fill="#555">SHARED DATA &amp; OPENAI</text>
+  <text x="630" y="122" text-anchor="middle" class="lanesub">stored files · external services</text>
+
+  <rect x="840" y="80" width="500" height="1150" rx="10" fill="#F3FAF5" stroke="#CBE8D5"/>
+  <text x="1060" y="104" text-anchor="middle" class="lane" fill="#2E8B57">STAGE 2 · QUESTION ANSWERING</text>
+  <text x="1060" y="122" text-anchor="middle" class="lanesub">every question · python -m src.generation "…"</text>
+
+  <!-- ===================== STAGE 1: INGESTION ===================== -->
+  <!-- L1 PDF (document shape) -->
+  <path class="data" d="M70,140 H350 L370,160 V196 H70 Z"/>
+  <path d="M350,140 V160 H370" fill="none" stroke="#6B4FA0" stroke-width="1.5"/>
+  <text x="220" y="163" text-anchor="middle" class="title">Textbook PDF</text>
+  <text x="220" y="182" text-anchor="middle" class="detail">data/…Textbook.pdf · 850 pages</text>
+
+  <!-- L2 -->
+  <rect class="ing" x="70" y="222" width="300" height="56" rx="8"/>
+  <text x="220" y="245" text-anchor="middle" class="name">load_documents()</text>
+  <text x="220" y="265" text-anchor="middle" class="detail">PyPDFLoader → 850 pages, each with page_label</text>
+
+  <!-- L3 -->
+  <rect class="ing" x="70" y="304" width="300" height="56" rx="8"/>
+  <text x="220" y="327" text-anchor="middle" class="name">clean_documents()</text>
+  <text x="220" y="347" text-anchor="middle" class="detail">fix garbled symbols · rejoin hyphenated words</text>
+
+  <!-- L4 -->
+  <rect class="ing" x="70" y="386" width="300" height="56" rx="8"/>
+  <text x="220" y="409" text-anchor="middle" class="name">split_documents()</text>
+  <text x="220" y="429" text-anchor="middle" class="detail">1,000 chars, 150 overlap → 2,410 chunks</text>
+
+  <!-- L5 -->
+  <rect class="ing" x="70" y="468" width="300" height="56" rx="8"/>
+  <text x="220" y="491" text-anchor="middle" class="name">prepare_chunks()</text>
+  <text x="220" y="511" text-anchor="middle" class="detail">keep only page_label · IDs like p23-c0</text>
+
+  <!-- L6 decision -->
+  <polygon class="dec" points="220,550 350,588 220,626 90,588"/>
+  <text x="220" y="584" text-anchor="middle" class="name">confirm_cost()</text>
+  <text x="220" y="601" text-anchor="middle" class="small">≈495k tokens ≈ $0.01 · y/N?</text>
+  <path class="line" d="M350,588 H372"/>
+  <text x="376" y="584" class="lbl">N →</text>
+  <text x="376" y="598" class="lbl">stop</text>
+
+  <!-- L7 -->
+  <rect class="ing" x="70" y="652" width="300" height="58" rx="8"/>
+  <text x="220" y="675" text-anchor="middle" class="name">create_vector_store()</text>
+  <text x="220" y="695" text-anchor="middle" class="detail">clear old collection, embed, store</text>
+
+  <!-- Ingestion arrows -->
+  <path class="line" d="M220,196 V222" marker-end="url(#arrow)"/>
+  <path class="line" d="M220,278 V304" marker-end="url(#arrow)"/>
+  <path class="line" d="M220,360 V386" marker-end="url(#arrow)"/>
+  <path class="line" d="M220,442 V468" marker-end="url(#arrow)"/>
+  <path class="line" d="M220,524 V550" marker-end="url(#arrow)"/>
+  <path class="line" d="M220,626 V652" marker-end="url(#arrow)"/>
+  <text x="228" y="643" class="lbl">y</text>
+
+  <!-- ===================== MIDDLE: SHARED ===================== -->
+  <!-- Config -->
+  <rect class="cfg" x="480" y="140" width="300" height="104" rx="8"/>
+  <text x="630" y="163" text-anchor="middle" class="name">src/config.py + .env</text>
+  <text x="630" y="183" text-anchor="middle" class="detail">paths · model names · CHUNK_SIZE 1000 · TOP_K 5</text>
+  <text x="630" y="200" text-anchor="middle" class="detail">RELEVANCE_THRESHOLD 0.3 · prices · API key</text>
+  <text x="630" y="226" text-anchor="middle" class="lbl">read by every stage</text>
+
+  <!-- Key idea note -->
+  <text x="630" y="590" text-anchor="middle" class="lbl">The SAME embedding model is used in both stages,</text>
+  <text x="630" y="606" text-anchor="middle" class="lbl">so chunk vectors and question vectors can be compared.</text>
+
+  <!-- M1 OpenAI Embeddings (external) -->
+  <rect class="ext" x="480" y="642" width="300" height="78" rx="10"/>
+  <text x="630" y="664" text-anchor="middle" class="title">OpenAI Embeddings API</text>
+  <text x="630" y="683" text-anchor="middle" class="name" font-size="12.5">text-embedding-3-small</text>
+  <text x="630" y="702" text-anchor="middle" class="detail">text → vector of 1,536 numbers</text>
+
+  <!-- M2 Chroma (cylinder) -->
+  <path class="data" d="M500,745 V835 A130,14 0 0 0 760,835 V745"/>
+  <ellipse class="data" cx="630" cy="745" rx="130" ry="14"/>
+  <text x="630" y="782" text-anchor="middle" class="title">Chroma vector DB</text>
+  <text x="630" y="800" text-anchor="middle" class="detail">db/ · collection "textbook" · cosine</text>
+  <text x="630" y="817" text-anchor="middle" class="detail">2,410 × (chunk text + vector + page_label)</text>
+
+  <!-- M3 prompt.txt (document) -->
+  <path class="data" d="M540,862 H704 L720,878 V916 H540 Z"/>
+  <path d="M704,862 V878 H720" fill="none" stroke="#6B4FA0" stroke-width="1.5"/>
+  <text x="630" y="884" text-anchor="middle" class="name" font-size="13">src/prompt.txt</text>
+  <text x="630" y="903" text-anchor="middle" class="detail">rules + {context} + {question}</text>
+
+  <!-- M4 OpenAI Chat (external) -->
+  <rect class="ext" x="480" y="1030" width="300" height="76" rx="10"/>
+  <text x="630" y="1052" text-anchor="middle" class="title">OpenAI Chat API</text>
+  <text x="630" y="1071" text-anchor="middle" class="name" font-size="12.5">gpt-5.6-luna</text>
+  <text x="630" y="1090" text-anchor="middle" class="detail">temperature 0 · reasoning none · ≤500 tokens</text>
+
+  <!-- Ingestion ↔ Embeddings -->
+  <path class="line" d="M370,670 H480" marker-end="url(#arrow)"/>
+  <text x="425" y="663" text-anchor="middle" class="lbl">chunk text</text>
+  <path class="line" d="M480,694 H370" marker-end="url(#arrow)"/>
+  <text x="425" y="710" text-anchor="middle" class="lbl">vectors</text>
+
+  <!-- Ingestion → Chroma -->
+  <path class="line" d="M220,710 V785 H500" marker-end="url(#arrow)"/>
+  <text x="365" y="777" text-anchor="middle" class="lbl">store: text + vector + page_label</text>
+  <text x="365" y="801" text-anchor="middle" class="lbl">(writes once)</text>
+
+  <!-- ===================== STAGE 2: QUESTION ANSWERING ===================== -->
+  <!-- R1 Student -->
+  <rect class="qa" x="900" y="140" width="320" height="56" rx="28" fill="#FFFFFF"/>
+  <text x="1060" y="163" text-anchor="middle" class="title">Student</text>
+  <text x="1060" y="183" text-anchor="middle" class="detail">terminal now · app.py web page later</text>
+
+  <!-- R2 -->
+  <rect class="qa" x="900" y="520" width="320" height="56" rx="8"/>
+  <text x="1060" y="543" text-anchor="middle" class="name">generate_answer(question)</text>
+  <text x="1060" y="563" text-anchor="middle" class="detail">runs the steps below, returns a result dict</text>
+
+  <!-- R3 -->
+  <rect class="qa" x="900" y="652" width="320" height="58" rx="8"/>
+  <text x="1060" y="675" text-anchor="middle" class="name">retrieve()</text>
+  <text x="1060" y="695" text-anchor="middle" class="detail">embed question · find the 5 nearest chunks</text>
+
+  <!-- R4 decision -->
+  <polygon class="dec" points="1060,745 1180,785 1060,825 940,785"/>
+  <text x="1060" y="782" text-anchor="middle" class="title" font-size="13">top score &lt; 0.3 ?</text>
+  <text x="1060" y="798" text-anchor="middle" class="small">(relevance threshold)</text>
+
+  <!-- R5 -->
+  <rect class="qa" x="900" y="860" width="320" height="56" rx="8"/>
+  <text x="1060" y="883" text-anchor="middle" class="name">build_messages()</text>
+  <text x="1060" y="903" text-anchor="middle" class="detail">5 chunks labelled [Source n | p. X] + question</text>
+
+  <!-- R6 -->
+  <rect class="qa" x="900" y="950" width="320" height="56" rx="8"/>
+  <text x="1060" y="973" text-anchor="middle" class="name">confirm_cost()</text>
+  <text x="1060" y="993" text-anchor="middle" class="detail">estimate ≤ $0.0009 · y/N? (terminal only)</text>
+
+  <!-- R7 -->
+  <rect class="qa" x="900" y="1040" width="320" height="56" rx="8"/>
+  <text x="1060" y="1063" text-anchor="middle" class="name">model.invoke()</text>
+  <text x="1060" y="1083" text-anchor="middle" class="detail">ChatOpenAI sends the prompt</text>
+
+  <!-- R8 -->
+  <rect class="qa" x="900" y="1130" width="320" height="56" rx="8"/>
+  <text x="1060" y="1153" text-anchor="middle" class="name">print_answer()</text>
+  <text x="1060" y="1173" text-anchor="middle" class="detail">answer + "Sources: pp. …" + tokens &amp; cost</text>
+
+  <!-- QA vertical flow -->
+  <path class="line" d="M1060,196 V520" marker-end="url(#arrow)"/>
+  <text x="1070" y="360" class="lbl">question</text>
+  <path class="line" d="M1060,576 V652" marker-end="url(#arrow)"/>
+  <path class="line" d="M1060,710 V745" marker-end="url(#arrow)"/>
+  <path class="line" d="M1060,825 V860" marker-end="url(#arrow)"/>
+  <text x="1068" y="847" class="lbl">no</text>
+  <path class="line" d="M1060,916 V950" marker-end="url(#arrow)"/>
+  <path class="line" d="M1060,1006 V1040" marker-end="url(#arrow)"/>
+  <text x="1068" y="1028" class="lbl">y</text>
+  <path class="line" d="M1060,1096 V1130" marker-end="url(#arrow)"/>
+
+  <!-- Retrieval ↔ Embeddings -->
+  <path class="line" d="M900,670 H780" marker-end="url(#arrow)"/>
+  <text x="840" y="663" text-anchor="middle" class="lbl">question</text>
+  <path class="line" d="M780,694 H900" marker-end="url(#arrow)"/>
+  <text x="840" y="710" text-anchor="middle" class="lbl">question vector</text>
+
+  <!-- Retrieval ↔ Chroma (reads only) -->
+  <path class="line" d="M915,710 V785 H760" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="838" y="777" text-anchor="middle" class="lbl">search, read only</text>
+  <text x="838" y="801" text-anchor="middle" class="lbl">5 chunks + pages</text>
+  <text x="838" y="815" text-anchor="middle" class="lbl">+ scores</text>
+
+  <!-- prompt.txt → build_messages -->
+  <path class="line" d="M720,888 H900" marker-end="url(#arrow)"/>
+  <text x="810" y="880" text-anchor="middle" class="lbl">template</text>
+
+  <!-- model.invoke ↔ Chat API -->
+  <path class="line" d="M900,1056 H780" marker-end="url(#arrow)"/>
+  <text x="840" y="1049" text-anchor="middle" class="lbl">prompt</text>
+  <path class="line" d="M780,1082 H900" marker-end="url(#arrow)"/>
+  <text x="840" y="1098" text-anchor="middle" class="lbl">answer + usage</text>
+
+  <!-- Return paths to the student -->
+  <path class="line" d="M1220,1158 H1290 V168 H1220" marker-end="url(#arrow)"/>
+  <path class="line" d="M1180,785 H1290"/>
+  <text x="1236" y="778" text-anchor="middle" class="lbl">yes</text>
+  <rect x="1236" y="380" width="98" height="168" rx="6" fill="#FFFFFF" stroke="#999"/>
+  <text x="1285" y="398" text-anchor="middle" class="small" font-weight="700">to student</text>
+  <text x="1242" y="420" class="small">If yes:</text>
+  <text x="1242" y="436" class="small">"not in the</text>
+  <text x="1242" y="452" class="small">textbook" +</text>
+  <text x="1242" y="468" class="small">closest pages</text>
+  <text x="1242" y="484" class="small">(no model call)</text>
+  <text x="1242" y="508" class="small">If no: answer</text>
+  <text x="1242" y="524" class="small">+ Sources</text>
+  <text x="1242" y="540" class="small">+ cost</text>
+
+  <!-- ===================== LEGEND ===================== -->
+  <rect x="40" y="880" width="360" height="330" rx="8" fill="#FFFFFF" stroke="#BBBBBB"/>
+  <text x="56" y="904" class="title">Key</text>
+  <rect class="ing" x="56" y="918" width="40" height="22" rx="4"/>
+  <text x="106" y="934" class="detail">your code: ingestion function</text>
+  <rect class="qa" x="56" y="950" width="40" height="22" rx="4"/>
+  <text x="106" y="966" class="detail">your code: question-answering function</text>
+  <rect class="ext" x="56" y="982" width="40" height="22" rx="4"/>
+  <text x="106" y="998" class="detail">external OpenAI service (paid, over internet)</text>
+  <rect class="data" x="56" y="1014" width="40" height="22" rx="4"/>
+  <text x="106" y="1030" class="detail">stored data (PDF, Chroma DB, prompt file)</text>
+  <polygon class="dec" points="76,1046 96,1057 76,1068 56,1057"/>
+  <text x="106" y="1062" class="detail">decision point</text>
+  <rect class="cfg" x="56" y="1078" width="40" height="22" rx="4"/>
+  <text x="106" y="1094" class="detail">settings shared by every stage</text>
+  <text x="56" y="1128" class="small" font-weight="700">Costs</text>
+  <text x="56" y="1146" class="small">Ingestion: ≈ $0.01, once (2,410 chunks embedded)</text>
+  <text x="56" y="1163" class="small">Each answer: ≈ $0.0003 (first test: $0.00034)</text>
+  <text x="56" y="1180" class="small">Below the threshold: $0 (model not called)</text>
+  <text x="56" y="1198" class="small">Ingestion writes db/ · question answering only reads it</text>
+</svg>
