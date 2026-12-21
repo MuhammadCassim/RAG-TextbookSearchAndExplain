@@ -12,11 +12,16 @@ COLLECTION_NAME = "textbook"
 # Models
 EMBEDDING_MODEL = "text-embedding-3-small"
 EMBEDDING_PRICE_PER_1M_TOKENS = 0.02 #est 
-CHAT_MODEL = None  # TODO: choose the cheapest current OpenAI chat model
-
+CHAT_MODEL = "gpt-5.6-luna"
+CHAT_REASONING_EFFORT = "none"  # no thinking step; needed for temperature to apply
+CHAT_TEMPERATURE = 0
+CHAT_MAX_TOKENS = 500           # longest answer allowed, in tokens
+CHAT_PRICE_INPUT_PER_1M_TOKENS = 0.20   # USD; check OpenAI's pricing page
+CHAT_PRICE_OUTPUT_PER_1M_TOKENS = 1.20  # USD
 # Chunking
 CHUNK_SIZE = 1000     # characters
 CHUNK_OVERLAP = 150
 
 # Retrieval
-TOP_K = None  # TODO: decide how many chunks to retrieve per question
+TOP_K = 5  # chunks returned per question
+RELEVANCE_THRESHOLD = None  # TODO: set from your off-topic retrieval test; below this, the model isn't called
