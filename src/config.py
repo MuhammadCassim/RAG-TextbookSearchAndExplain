@@ -24,4 +24,4 @@ CHUNK_OVERLAP = 150
 
 # Retrieval
 TOP_K = 5  # chunks returned per question
-RELEVANCE_THRESHOLD = None  # TODO: set from your off-topic retrieval test; below this, the model isn't called
+RELEVANCE_THRESHOLD = 0.3
