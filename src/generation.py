@@ -39,11 +39,16 @@ def build_messages(question, context):
     return [HumanMessage(content=prompt)]
 
 # 3. estimating the cost and asking before calling the model
-def confirm_cost(messages):
-    """Print the estimated cost of this answer and ask y/N"""
+def estimate_cost(messages):
+    """Estimated input tokens and the most this call could cost (USD)"""
     est_input_tokens = len(messages[0].content) // 4  # rule of thumb: ~4 characters per token
     est_cost = (est_input_tokens * config.CHAT_PRICE_INPUT_PER_1M_TOKENS
                 + config.CHAT_MAX_TOKENS * config.CHAT_PRICE_OUTPUT_PER_1M_TOKENS) / 1_000_000
+    return est_input_tokens, est_cost
+
+def confirm_cost(estimate):
+    """Print the estimated cost of this answer and ask y/N"""
+    est_input_tokens, est_cost = estimate
     print(f"About to ask {config.CHAT_MODEL}: ~{est_input_tokens:,} input tokens, "
           f"at most ~${est_cost:.5f}")
     answer = input("Continue? [y/N] ").strip().lower()
@@ -54,11 +59,12 @@ def actual_cost(usage):
     return (usage["input_tokens"] * config.CHAT_PRICE_INPUT_PER_1M_TOKENS
             + usage["output_tokens"] * config.CHAT_PRICE_OUTPUT_PER_1M_TOKENS) / 1_000_000
 
-# 4. the whole answer pipeline: retrieve -> check score -> prompt -> model
-def generate_answer(question, db=None, confirm=False):
-    """Answer a question. Returns a dict with the answer, pages, chunks, usage and cost.
+# 4. the answer pipeline, in two steps so the caller can confirm in between
+def prepare_answer(question, db=None):
+    """Step 1: retrieve -> check score -> build prompt -> estimate cost. No model call.
 
-    confirm=True asks y/N before calling the model (for the command line).
+    Returns a dict. If the top score is below the threshold, "answer" is already
+    filled in and "messages" is None: there is nothing to send to the model.
     """
     if config.RELEVANCE_THRESHOLD is None:
         raise RuntimeError("Set RELEVANCE_THRESHOLD in src/config.py first.")
@@ -68,6 +74,7 @@ def generate_answer(question, db=None, confirm=False):
     results = retrieve(db, question)
     pages = pages_of(results)
     result = {"question": question, "pages": pages, "chunks": results,
+              "messages": None, "estimate": None, "answer": None,
               "used_model": False, "usage": None, "cost": 0.0}
 
     # Weak match: answer without calling the model
@@ -77,19 +84,19 @@ def generate_answer(question, db=None, confirm=False):
                             f"The closest pages were: pp. {', '.join(pages)}.")
         return result
 
-    messages = build_messages(question, format_context(results))
+    result["messages"] = build_messages(question, format_context(results))
+    result["estimate"] = estimate_cost(result["messages"])
+    return result
 
-    if confirm and not confirm_cost(messages):
-        result["answer"] = "Cancelled. The model was not called."
-        return result
-
+def call_model(result):
+    """Step 2: send the prepared prompt to the model; fills in answer, usage and cost"""
     model = ChatOpenAI(
         model=config.CHAT_MODEL,
         reasoning_effort=config.CHAT_REASONING_EFFORT,
         temperature=config.CHAT_TEMPERATURE,
         max_tokens=config.CHAT_MAX_TOKENS,
     )
-    response = model.invoke(messages)
+    response = model.invoke(result["messages"])
 
     result["used_model"] = True
     result["answer"] = response.content
@@ -115,7 +122,12 @@ def main():
     if not question:
         sys.exit('Usage: python -m src.generation "your question"')
 
-    result = generate_answer(question, confirm=True)
+    result = prepare_answer(question)
+    if result["messages"] is not None:  # good enough match: ask before spending
+        if confirm_cost(result["estimate"]):
+            call_model(result)
+        else:
+            result["answer"] = "Cancelled. The model was not called."
     print_answer(result)
 
 if __name__ == "__main__":

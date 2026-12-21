@@ -17,4 +17,10 @@ Put the textbook at `data/textbook.pdf`.
 
 ## Run
 
-_Not built yet._ Planned steps: run ingestion once to build `db/`, then start `app.py`.
+```powershell
+python -m src.ingestion        # once: builds db/ (asks y/N before spending)
+streamlit run app.py           # opens the web page in your browser
+```
+
+Command-line alternatives: `python -m src.retrieval "question"` (chunks and scores only)
+and `python -m src.generation "question"` (full answer).
