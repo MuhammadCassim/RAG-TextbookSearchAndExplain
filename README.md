@@ -111,20 +111,21 @@ tests/test_questions.txt
 .streamlit/config.toml  page theme
 ```
 
-## Limitations and next steps
-
-- **No formal evaluation yet.** Next: add the expected pages for each of the 10 test questions and measure hit rate@5 and MRR.
-- **Dense retrieval only.** Exact terms and acronyms ("SOLID") could be missed. Hybrid BM25 + vector search is the next experiment.
-- **Near-duplicate chunks.** Overlap can return the same page twice. MMR or de-duplicating by page would fix it.
-- **Deterministic chunk IDs** are generated but not yet passed to Chroma.
-- **Single-turn:** no conversation memory.
-
 ## Documentation
 
 - [Decision log](planning/decision_log.md): every decision, the options and the reason
 - [Trade-offs](planning/tradeoffs.md): advantages, disadvantages and alternatives for each decision
 - [RAG concepts](planning/rag_concepts.md): a study guide to every concept used here
 - [System diagram](planning/system_diagram.svg)
+
+## Claude Usage
+
+- Documentation
+- Codebase structure assistance
+- Diagram generation based on codebase
+- frontend generation
+- formatting all documentation
+
 
 ## Licence
 
