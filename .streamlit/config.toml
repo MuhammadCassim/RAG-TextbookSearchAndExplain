@@ -1,0 +1,15 @@
+# Streamlit reads this file when you run `streamlit run app.py` from this folder.
+
+[theme]
+base = "dark"
+primaryColor = "#10B981"              # green accent: buttons, links, focus
+backgroundColor = "#0B0F0E"           # page background (near-black)
+secondaryBackgroundColor = "#151B19"  # sidebar, input boxes
+textColor = "#E5E7EB"
+borderColor = "#1F2A27"
+font = "sans-serif"
+headingFont = "monospace"             # the "developer tool" look for headings
+baseRadius = "0.6rem"
+
+[client]
+toolbarMode = "minimal"               # hide the developer menu in the top right

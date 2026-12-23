@@ -88,22 +88,42 @@ def prepare_answer(question, db=None):
     result["estimate"] = estimate_cost(result["messages"])
     return result
 
-def call_model(result):
-    """Step 2: send the prepared prompt to the model; fills in answer, usage and cost"""
-    model = ChatOpenAI(
+def make_model():
+    """The chat model with the settings from config.py"""
+    return ChatOpenAI(
         model=config.CHAT_MODEL,
         reasoning_effort=config.CHAT_REASONING_EFFORT,
         temperature=config.CHAT_TEMPERATURE,
         max_tokens=config.CHAT_MAX_TOKENS,
+        stream_usage=True,  # also report token counts when streaming
     )
-    response = model.invoke(result["messages"])
 
+def save_response(result, response):
+    """Put the model's answer, token usage and cost into the result"""
     result["used_model"] = True
     result["answer"] = response.content
     result["usage"] = response.usage_metadata
     if response.usage_metadata:
         result["cost"] = actual_cost(response.usage_metadata)
+
+def call_model(result):
+    """Step 2: send the prepared prompt to the model, wait for the whole answer"""
+    response = make_model().invoke(result["messages"])
+    save_response(result, response)
     return result
+
+def stream_model(result):
+    """Step 2, streaming: yields the answer piece by piece as it is generated.
+
+    When the stream ends, the pieces are added together into one full response
+    (text and token counts) and saved into result, like call_model does.
+    """
+    full = None
+    for piece in make_model().stream(result["messages"]):
+        full = piece if full is None else full + piece
+        if piece.content:
+            yield piece.content
+    save_response(result, full)
 
 # 5. showing the result
 def print_answer(result):
