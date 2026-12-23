@@ -1,6 +1,3 @@
-"""Run the questions in planning/test_questions.md through the pipeline to check answer quality."""
-
-# TODO: decide how to load the test questions and what counts as a pass
 1. What is regression testing and why do you use it?
 2. Name 3 tenets of the ACM/IEEE code of ethics that the MCAS developers violated?
 3. In Scrum, there are ‘pigs’ and ‘chickens’. Name one example of each.
