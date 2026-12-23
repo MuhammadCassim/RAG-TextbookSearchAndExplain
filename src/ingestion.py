@@ -134,6 +134,7 @@ def create_vector_store(chunks, ids, persist_directory=str(config.DB_DIR)):
     print("--- Creating vector store ---")
     vectorstore = Chroma.from_documents(
         documents=chunks,
+        ids=ids,  # our own IDs (p325-c1) instead of random ones
         embedding=embedding_model,
         collection_name=config.COLLECTION_NAME,
         persist_directory=persist_directory, 

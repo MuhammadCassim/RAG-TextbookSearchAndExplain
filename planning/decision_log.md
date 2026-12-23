@@ -38,7 +38,7 @@ Numbers in "Why" were measured on the actual textbook (850 pages) unless stated 
 | Chunk overlap | 0; ~15% | 150 characters | With 0, a sentence cut at a boundary is lost from both chunks. 15% keeps it whole in one of them. |
 | Chunks across page boundaries | Allow; split each page separately | Each page separately | Every chunk has exactly one page to cite. Pages (~2,300 characters) are bigger than chunks, so little context is lost. |
 | Metadata kept per chunk | Everything; page + page_label + source; page_label only | `page_label` only | It's all the citations need. The PDF's own properties (creator, dates, total pages) are noise on every chunk. |
-| Chunk IDs | Random (Chroma default); stable `p{page}-c{n}` | Stable, e.g. `p23-c0` | Re-running can't store a chunk twice, and an ID shows its page. **Status: not yet applied.** `create_vector_store` builds the IDs but doesn't pass `ids=ids` to `Chroma.from_documents`, so stored IDs are still random. |
+| Chunk IDs | Random (Chroma default); stable `p{page}-c{n}` | Stable, e.g. `p23-c0` | Re-running can't store a chunk twice, and an ID shows its page. **Status: applied.** At first `ids=ids` wasn't passed to `Chroma.from_documents`, so the stored IDs were random. Fixed and rebuilt: all 2,410 chunks now have IDs like `p325-c0`. |
 
 ## Ingestion: embedding and storing
 

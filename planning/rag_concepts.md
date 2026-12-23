@@ -402,7 +402,7 @@ A **vector store** (vector database) stores, for each chunk:
 
 | Field | Example |
 |---|---|
-| **ID** | `p325-c1` (intended; see the bug below) |
+| **ID** | `p325-c1` |
 | **Vector** | the 1,536 numbers |
 | **Document** | the chunk's text |
 | **Metadata** | `{"page_label": "325"}` |
@@ -449,7 +449,7 @@ Two protections:
 
 - `Chroma.from_documents(..., persist_directory="db", collection_metadata={"hnsw:space": "cosine"})` builds the store. Chroma calls `OpenAIEmbeddings` in batches to embed every chunk.
 - `main()` skips if the count is above 0, unless you pass `--rebuild`. On a rebuild it deletes the old collection only *after* you confirm the cost.
-- **Known bug:** `prepare_chunks()` makes IDs like `p325-c1`, but `ids=ids` isn't passed to `Chroma.from_documents`. So the stored IDs are random UUIDs (confirmed: `d52bebe8-…`). The skip/rebuild logic still prevents duplicates, but the intended IDs aren't used. Fix: pass `ids=ids`, then run `python -m src.ingestion --rebuild`.
+- **Chunk IDs:** `prepare_chunks()` makes IDs like `p325-c1`, and `create_vector_store()` passes them to `Chroma.from_documents` with `ids=ids`. This was a bug at first: without `ids=ids`, Chroma stored random UUIDs (like `d52bebe8-…`). After the fix and a rebuild, all 2,410 chunks have their page-based IDs, so you can look one up directly (`collection.get(ids=["p325-c0"])`).
 
 ---
 
@@ -894,7 +894,7 @@ Run `python -m src.retrieval "question"` to see whether the right page was retri
 
 <details><summary><b>25.</b> What is idempotent ingestion, and how does this project try to get it?</summary>
 
-Running ingestion twice gives the same database as running it once (no duplicates). The project skips if chunks already exist, unless --rebuild is passed, and deletes the old collection before rebuilding. Deterministic IDs (p325-c1) are meant to help too, but `ids=ids` isn't passed yet, so they aren't used.
+Running ingestion twice gives the same database as running it once (no duplicates). The project skips if chunks already exist, unless --rebuild is passed, and deletes the old collection before rebuilding. Deterministic IDs (p325-c1) help too: storing a chunk with the same ID again overwrites it instead of adding a copy.
 </details>
 
 <details><summary><b>26.</b> Why is PDF text extraction error-prone? Give three examples from this textbook.</summary>

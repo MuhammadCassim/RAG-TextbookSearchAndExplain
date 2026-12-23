@@ -163,7 +163,7 @@ Each decision ends with the disadvantages of its alternatives.
 
 ### Stable chunk IDs (`p23-c0`)
 - **Advantages:** Re-running can't create duplicates. You can trace a chunk to its page from its ID. Easy to delete or update one page's chunks.
-- **Disadvantages:** IDs change if the chunk size changes, so they're only stable for the same settings. Not applied yet (`ids=ids` missing), so currently none of the advantages hold.
+- **Disadvantages:** IDs change if the chunk size changes, so they're only stable for the same settings.
 - **Alternatives:** Random UUIDs (Chroma's default). A hash of the chunk text (the same text always gets the same ID, whatever its position). Global numbering (`chunk-00042`).
 - **Disadvantages of the alternatives:**
   - *Random UUIDs:* Re-runs can create duplicates, and an ID doesn't tell you anything.
