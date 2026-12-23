@@ -25,7 +25,7 @@
 
   <!-- Title -->
   <text x="680" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">Ask my course notes: RAG system</text>
-  <text x="680" y="62" text-anchor="middle" font-size="13" fill="#444">LangChain · Chroma · OpenAI (text-embedding-3-small, gpt-5.6-luna)</text>
+  <text x="680" y="62" text-anchor="middle" font-size="13" fill="#444">LangChain · Chroma · OpenAI (text-embedding-3-small, gpt-5.6-luna) · Streamlit</text>
 
   <!-- Lanes -->
   <rect x="20" y="80" width="400" height="1150" rx="10" fill="#F3F8FD" stroke="#C9DCEF"/>
@@ -38,7 +38,7 @@
 
   <rect x="840" y="80" width="500" height="1150" rx="10" fill="#F3FAF5" stroke="#CBE8D5"/>
   <text x="1060" y="104" text-anchor="middle" class="lane" fill="#2E8B57">STAGE 2 · QUESTION ANSWERING</text>
-  <text x="1060" y="122" text-anchor="middle" class="lanesub">every question · python -m src.generation "…"</text>
+  <text x="1060" y="122" text-anchor="middle" class="lanesub">every question · streamlit run app.py (or python -m src.generation)</text>
 
   <!-- ===================== STAGE 1: INGESTION ===================== -->
   <!-- L1 PDF (document shape) -->
@@ -141,12 +141,18 @@
   <!-- R1 Student -->
   <rect class="qa" x="900" y="140" width="320" height="56" rx="28" fill="#FFFFFF"/>
   <text x="1060" y="163" text-anchor="middle" class="title">Student</text>
-  <text x="1060" y="183" text-anchor="middle" class="detail">terminal now · app.py web page later</text>
+  <text x="1060" y="183" text-anchor="middle" class="detail">web page or terminal</text>
+
+  <!-- R1b front end -->
+  <rect class="qa" x="900" y="300" width="320" height="70" rx="8"/>
+  <text x="1060" y="323" text-anchor="middle" class="name">app.py  /  generation main()</text>
+  <text x="1060" y="343" text-anchor="middle" class="detail">Streamlit page, or the command line</text>
+  <text x="1060" y="360" text-anchor="middle" class="detail">runs step 1, waits for Confirm, runs step 2</text>
 
   <!-- R2 -->
   <rect class="qa" x="900" y="520" width="320" height="56" rx="8"/>
-  <text x="1060" y="543" text-anchor="middle" class="name">generate_answer(question)</text>
-  <text x="1060" y="563" text-anchor="middle" class="detail">runs the steps below, returns a result dict</text>
+  <text x="1060" y="543" text-anchor="middle" class="name">prepare_answer(question)</text>
+  <text x="1060" y="563" text-anchor="middle" class="detail">STEP 1: no model call · returns a result dict</text>
 
   <!-- R3 -->
   <rect class="qa" x="900" y="652" width="320" height="58" rx="8"/>
@@ -165,29 +171,31 @@
 
   <!-- R6 -->
   <rect class="qa" x="900" y="950" width="320" height="56" rx="8"/>
-  <text x="1060" y="973" text-anchor="middle" class="name">confirm_cost()</text>
-  <text x="1060" y="993" text-anchor="middle" class="detail">estimate ≤ $0.0009 · y/N? (terminal only)</text>
+  <text x="1060" y="973" text-anchor="middle" class="name">estimate_cost()</text>
+  <text x="1060" y="993" text-anchor="middle" class="detail">~tokens, at most ~$0.0009 · shown to the student</text>
 
   <!-- R7 -->
   <rect class="qa" x="900" y="1040" width="320" height="56" rx="8"/>
-  <text x="1060" y="1063" text-anchor="middle" class="name">model.invoke()</text>
-  <text x="1060" y="1083" text-anchor="middle" class="detail">ChatOpenAI sends the prompt</text>
+  <text x="1060" y="1063" text-anchor="middle" class="name">stream_model() / call_model()</text>
+  <text x="1060" y="1083" text-anchor="middle" class="detail">STEP 2: web streams the words · CLI waits</text>
 
   <!-- R8 -->
   <rect class="qa" x="900" y="1130" width="320" height="56" rx="8"/>
-  <text x="1060" y="1153" text-anchor="middle" class="name">print_answer()</text>
-  <text x="1060" y="1173" text-anchor="middle" class="detail">answer + "Sources: pp. …" + tokens &amp; cost</text>
+  <text x="1060" y="1153" text-anchor="middle" class="name">show the answer</text>
+  <text x="1060" y="1173" text-anchor="middle" class="detail">answer + page sources + tokens &amp; cost</text>
 
   <!-- QA vertical flow -->
-  <path class="line" d="M1060,196 V520" marker-end="url(#arrow)"/>
-  <text x="1070" y="360" class="lbl">question</text>
+  <path class="line" d="M1060,196 V300" marker-end="url(#arrow)"/>
+  <text x="1070" y="252" class="lbl">question (Ask, or an example)</text>
+  <path class="line" d="M1060,370 V520" marker-end="url(#arrow)"/>
+  <text x="1070" y="450" class="lbl">question</text>
   <path class="line" d="M1060,576 V652" marker-end="url(#arrow)"/>
   <path class="line" d="M1060,710 V745" marker-end="url(#arrow)"/>
   <path class="line" d="M1060,825 V860" marker-end="url(#arrow)"/>
   <text x="1068" y="847" class="lbl">no</text>
   <path class="line" d="M1060,916 V950" marker-end="url(#arrow)"/>
   <path class="line" d="M1060,1006 V1040" marker-end="url(#arrow)"/>
-  <text x="1068" y="1028" class="lbl">y</text>
+  <text x="1068" y="1028" class="lbl">Confirm (web) / y (terminal)</text>
   <path class="line" d="M1060,1096 V1130" marker-end="url(#arrow)"/>
 
   <!-- Retrieval ↔ Embeddings -->
