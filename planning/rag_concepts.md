@@ -619,7 +619,7 @@ This project is **single-turn**: each question is independent. A chat-style RAG 
 
 ### Streaming
 
-**Streaming** sends tokens to the screen as they're generated, instead of waiting for the full answer. It feels faster, but the total time is the same. This project waits for the whole answer, which is simpler.
+**Streaming** sends tokens to the screen as they're generated, instead of waiting for the full answer. It feels faster, but the total time is the same. This project streams on the web page. The command line waits for the whole answer, which is simpler.
 
 ---
 

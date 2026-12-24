@@ -7,7 +7,7 @@ Numbers in "Why" were measured on the actual textbook (850 pages) unless stated 
 
 | Decision | Options | Choice | Why |
 |----------|---------|--------|-----|
-| Framework | Plain Python; LangChain; LlamaIndex | LangChain | TODO: your reason |
+| Framework | Plain Python; LangChain; LlamaIndex | LangChain | Saves writing the text splitter and the embedding batches by hand (the book is too big for one OpenAI request). For one book, plain Python would also work, so only LangChain's building blocks are used, not chains or agents. |
 | Vector store | Chroma (local); FAISS; hosted vector DB | Chroma, persisted to `db/` | Free, runs locally, saves to disk, and one 850-page book is small enough not to need a hosted service. |
 | Settings location | Hard-coded in each file; one `config.py` | `src/config.py` | Ingestion, retrieval and generation must agree on the model, paths and collection name; one copy stops them drifting apart. Paths are built from the project folder, so scripts work from any working directory. |
 | How scripts are run | `python src/x.py`; `python -m src.x` | `python -m src.x` from `rag-textbook/` | Running as a module lets files import `from src import config`; running the file directly fails with "No module named 'src'". |
@@ -93,4 +93,4 @@ Numbers in "Why" were measured on the actual textbook (850 pages) unless stated 
 | Cost visibility | None; print usage; print and confirm | Print the estimate and ask y/N before each answer (command line only), then print the actual tokens and cost | Nothing is spent without a "y". `confirm=True` is only used in `main()`, so the web app can call `generate_answer()` without a prompt. |
 | Conversation | Single question; follow-ups with history | Single question | Simpler. Follow-ups would also need the history fed into retrieval. |
 | What `generate_answer` returns | Answer text; answer + pages + chunks | A dict: answer, pages, chunks, scores, usage, cost | The web app can show sources, and testing can check retrieval and answer together. |
-| Streaming | Stream; wait for the whole answer | Wait for the whole answer | Simpler; answers are short and arrive quickly. |
+| Streaming | Stream; wait for the whole answer | Stream on the web page; wait on the command line | The web page shows the words as they arrive, so it feels faster. The command line keeps the simpler version, because answers are short and arrive quickly. |

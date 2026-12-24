@@ -63,7 +63,7 @@ The 0.3 threshold sits between the relevant and off-topic scores. It leans towar
 | Model settings | Reasoning off, temperature 0, 500 tokens | Consistent, factual answers with a hard cost cap. |
 | Citations | Built by code, not the model | Can't be invented or mislabelled. |
 
-All 49 decisions are in the [decision log](planning/decision_log.md), with advantages,
+All 47 decisions are in the [decision log](planning/decision_log.md), with advantages,
 disadvantages and alternatives in [tradeoffs.md](planning/tradeoffs.md).
 
 ## How to run

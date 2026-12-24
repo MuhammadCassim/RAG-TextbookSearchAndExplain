@@ -435,9 +435,9 @@ Each decision ends with the disadvantages of its alternatives.
   - *Dataclass / Pydantic:* More code up front (Pydantic adds a dependency, though it's already installed through LangChain).
   - *Answer only:* The web app can't show sources, and tests can't check retrieval.
 
-### Waiting for the whole answer (no streaming)
-- **Advantages:** Simpler code. The cost and the Sources line come together at the end.
-- **Disadvantages:** In a web app, the user sees nothing until the whole answer is ready. That's acceptable for short answers, but feels slower.
-- **Alternatives:** Stream tokens as they arrive (`model.stream(...)`), which shows text immediately and suits a chat-style web page.
+### Streaming the answer on the web page
+- **Advantages:** Shows the words as they arrive (`model.stream(...)`), so the web page feels faster.
+- **Disadvantages:** More complex code (handling partial output), and the cost and Sources line only arrive at the end. The total time is the same.
+- **Alternatives:** Wait for the whole answer, as the command line does (`model.invoke(...)`): simpler code, and the answer, cost and Sources line arrive together.
 - **Disadvantages of the alternatives:**
-  - *Stream tokens:* More complex code (handling partial output), and the cost and Sources line only arrive at the end.
+  - *Wait for the whole answer:* In a web app, the user sees nothing until the whole answer is ready. That's acceptable for short answers, but feels slower.
